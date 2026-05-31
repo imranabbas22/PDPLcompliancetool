@@ -1,0 +1,155 @@
+{% extends "layout/base.html" %}
+{% load i18n %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-lg-2 d-none d-lg-block">
+        <div class="list-group list-group-flush">
+            <a href="{% url 'core:dashboard' %}" class="list-group-item list-group-item-action active"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+            <a href="{% url 'compliance:overview' %}" class="list-group-item list-group-item-action"><i class="bi bi-clipboard-check me-2"></i>Compliance</a>
+            <a href="{% url 'compliance:gap_analysis' %}" class="list-group-item list-group-item-action"><i class="bi bi-exclamation-triangle me-2"></i>Gap Analysis</a>
+            <a href="{% url 'assessments:dashboard' %}" class="list-group-item list-group-item-action"><i class="bi bi-list-check me-2"></i>Assessments</a>
+            <a href="{% url 'compliance:task_list' %}" class="list-group-item list-group-item-action"><i class="bi bi-list-task me-2"></i>Tasks</a>
+            <a href="{% url 'dsar:dashboard' %}" class="list-group-item list-group-item-action"><i class="bi bi-person-lines-fill me-2"></i>DSARs</a>
+            <a href="{% url 'policies:dashboard' %}" class="list-group-item list-group-item-action"><i class="bi bi-file-earmark-text me-2"></i>Policies</a>
+            <a href="{% url 'audit:log_list' %}" class="list-group-item list-group-item-action"><i class="bi bi-journal-text me-2"></i>Audit Logs</a>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="col-lg-10">
+        <h2 class="mb-4"><i class="bi bi-speedometer2"></i> PDPL Compliance Dashboard</h2>
+
+        <!-- Risk & Score Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-white {% if risk_level == 'critical' %}bg-danger{% elif risk_level == 'high' %}bg-warning{% elif risk_level == 'medium' %}bg-info{% else %}bg-success{% endif %}">
+                    <div class="card-body text-center">
+                        <h6 class="card-title">Risk Level</h6>
+                        <h3>{{ risk_level|upper }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h6 class="card-title">Compliance Score</h6>
+                        <div class="display-6">{{ compliance_score|floatformat:1 }}%</div>
+                        <div class="progress mt-2" style="height: 8px;">
+                            <div class="progress-bar {% if compliance_score >= 80 %}bg-success{% elif compliance_score >= 50 %}bg-warning{% else %}bg-danger{% endif %}" style="width: {{ compliance_score }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h6 class="card-title">Pending Tasks</h6>
+                        <div class="display-6 text-warning">{{ pending_tasks|default:0 }}</div>
+                        <small>{{ completed_tasks|default:0 }} completed</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h6 class="card-title">Open DSARs</h6>
+                        <div class="display-6 {% if overdue_dsars > 0 %}text-danger{% endif %}">{{ pending_dsars|default:0 }}</div>
+                        {% if overdue_dsars > 0 %}<small class="text-danger">{{ overdue_dsars }} overdue</small>{% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compliance by Category -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0"><i class="bi bi-bar-chart"></i> Compliance by Category</h5></div>
+                    <div class="card-body">
+                        {% for cat_name, cat_data in requirements_by_category.items %}
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="flex-shrink-0" style="width: 200px;">{{ cat_name }}</div>
+                            <div class="flex-grow-1 mx-2">
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar {% if cat_data.pct >= 80 %}bg-success{% elif cat_data.pct >= 50 %}bg-warning{% else %}bg-danger{% endif %}" style="width: {{ cat_data.pct }}%">
+                                        {{ cat_data.compliant }}/{{ cat_data.total }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex-shrink-0">{{ cat_data.pct }}%</div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">Complete the onboarding process to see your compliance breakdown.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5></div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'compliance:gap_analysis' %}" class="btn btn-outline-primary"><i class="bi bi-exclamation-triangle me-1"></i>Run Gap Analysis</a>
+                            <a href="{% url 'assessments:create' %}" class="btn btn-outline-primary"><i class="bi bi-plus-circle me-1"></i>New Assessment</a>
+                            <a href="{% url 'dsar:create' %}" class="btn btn-outline-primary"><i class="bi bi-person-plus me-1"></i>Log DSAR</a>
+                            <a href="{% url 'policies:create' %}" class="btn btn-outline-primary"><i class="bi bi-file-plus me-1"></i>Create Policy</a>
+                            <a href="{% url 'compliance:export_report' %}" class="btn btn-outline-secondary"><i class="bi bi-download me-1"></i>Export Report</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Deadlines & Recent Activity -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0"><i class="bi bi-calendar-event"></i> Upcoming Deadlines</h5></div>
+                    <div class="card-body">
+                        {% if upcoming %}
+                        <div class="list-group list-group-flush">
+                            {% for item in upcoming %}
+                            <div class="list-group-item d-flex justify-content-between">
+                                <div>
+                                    <strong>{{ item.title }}</strong>
+                                    <br><small class="text-muted">{{ item.type }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge {% if item.days_remaining <= 3 %}bg-danger{% elif item.days_remaining <= 7 %}bg-warning{% else %}bg-info{% endif %}">
+                                        {{ item.days_remaining }} days
+                                    </span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No upcoming deadlines in the next 30 days.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0"><i class="bi bi-activity"></i> Recent Activity</h5></div>
+                    <div class="card-body">
+                        {% if recent_activities %}
+                        <div class="list-group list-group-flush">
+                            {% for activity in recent_activities %}
+                            <div class="list-group-item">
+                                <small class="text-muted">{{ activity.created_at|timesince }} ago</small>
+                                <br>{{ activity.description }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No recent activity.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "layout/base.html" %}
+{% block title %}Assessments{% endblock %}
+{% block content %}
+<h3><i class="bi bi-list-check"></i> PDPL Self-Assessments</h3>
+<div class="d-flex justify-content-between mb-3">
+    <div>
+        <a href="{% url 'assessments:create' %}" class="btn btn-primary"><i class="bi bi-plus"></i> New Assessment</a>
+    </div>
+</div>
+<div class="row">
+    {% for assessment in assessments %}
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h6><a href="{% url 'assessments:detail' assessment.pk %}">{{ assessment.title }}</a></h6>
+                <p class="text-muted small">{{ assessment.description|truncatewords:20 }}</p>
+                <div class="d-flex justify-content-between">
+                    <span class="badge {% if assessment.status == 'completed' %}bg-success{% elif assessment.status == 'in_progress' %}bg-info{% else %}bg-secondary{% endif %}">{{ assessment.get_status_display }}</span>
+                    {% if assessment.overall_score %}<span>Score: {{ assessment.overall_score }}%</span>{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><p class="text-muted">No assessments yet. Start your first PDPL self-assessment.</p></div>
+    {% endfor %}
+</div>
+{% endblock %}

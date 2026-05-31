@@ -1,0 +1,35 @@
+{% extends "layout/base.html" %}
+{% block title %}Compliance Tasks{% endblock %}
+{% block content %}
+<h3><i class="bi bi-list-task"></i> Compliance Tasks</h3>
+<div class="d-flex justify-content-between mb-3">
+    <div>
+        <a href="?status=pending" class="btn btn-sm btn-outline-warning">Pending</a>
+        <a href="?status=in_progress" class="btn btn-sm btn-outline-info">In Progress</a>
+        <a href="?status=completed" class="btn btn-sm btn-outline-success">Completed</a>
+        <a href="{% url 'compliance:task_list' %}" class="btn btn-sm btn-outline-secondary">All</a>
+    </div>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Task</th><th>Priority</th><th>Status</th><th>Due Date</th><th>Assigned To</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr class="{% if task.status == 'overdue' %}table-danger{% endif %}">
+                    <td>{{ task.title }}</td>
+                    <td><span class="badge {% if task.priority == 'critical' %}bg-danger{% elif task.priority == 'high' %}bg-warning{% elif task.priority == 'medium' %}bg-info{% else %}bg-secondary{% endif %}">{{ task.get_priority_display }}</span></td>
+                    <td><span class="badge {% if task.status == 'completed' %}bg-success{% elif task.status == 'overdue' %}bg-danger{% elif task.status == 'in_progress' %}bg-info{% else %}bg-secondary{% endif %}">{{ task.get_status_display }}</span></td>
+                    <td>{{ task.due_date|default:"--" }}</td>
+                    <td>{{ task.assigned_to.get_full_name|default:"Unassigned" }}</td>
+                    <td><a href="{% url 'compliance:task_update' task.pk %}" class="btn btn-sm btn-outline-primary">Update</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted text-center">No tasks found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "layout/pagination.html" %}
+{% endblock %}

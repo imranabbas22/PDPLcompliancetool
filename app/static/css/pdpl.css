@@ -1,0 +1,118 @@
+/* PDPL Compliance Tool - Production Styles */
+:root {
+    --pdpl-primary: #1a5276;
+    --pdpl-secondary: #2e86c1;
+    --pdpl-accent: #f39c12;
+    --pdpl-success: #27ae60;
+    --pdpl-warning: #e67e22;
+    --pdpl-danger: #c0392b;
+    --pdpl-bg: #f8f9fa;
+    --pdpl-sidebar: #2c3e50;
+}
+
+body {
+    background-color: var(--pdpl-bg);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Risk level badges */
+.risk-critical { background-color: var(--pdpl-danger); color: white; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-weight: bold; }
+.risk-high { background-color: var(--pdpl-warning); color: white; padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-weight: bold; }
+.risk-medium { background-color: var(--pdpl-accent); color: white; padding: 0.25rem 0.75rem; border-radius: 0.25rem; }
+.risk-low { background-color: var(--pdpl-success); color: white; padding: 0.25rem 0.75rem; border-radius: 0.25rem; }
+
+/* Score gauge */
+.score-gauge {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 0 auto;
+}
+.score-high { background: conic-gradient(var(--pdpl-success) var(--score), #e9ecef var(--score)); }
+.score-medium { background: conic-gradient(var(--pdpl-accent) var(--score), #e9ecef var(--score)); }
+.score-low { background: conic-gradient(var(--pdpl-danger) var(--score), #e9ecef var(--score)); }
+
+/* Cards */
+.card { border: none; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1rem; }
+.card-header { background-color: white; border-bottom: 2px solid var(--pdpl-primary); }
+
+/* Navigation */
+.navbar { background-color: var(--pdpl-sidebar) !important; }
+.navbar-brand { font-weight: bold; font-size: 1.2rem; }
+
+/* Progress bars */
+.progress { border-radius: 0.5rem; }
+.progress-bar { border-radius: 0.5rem; }
+
+/* Tables */
+.table th { border-top: none; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; color: #6c757d; }
+
+/* Sidebar navigation */
+.list-group-item { border: none; border-radius: 0.25rem !important; margin-bottom: 2px; }
+.list-group-item.active { background-color: var(--pdpl-primary); border-color: var(--pdpl-primary); }
+
+/* DSAR timeline steps */
+.timeline-step { position: relative; padding-left: 2rem; }
+.timeline-step::before {
+    content: '';
+    position: absolute;
+    left: 0.5rem;
+    top: 0;
+    bottom: -1rem;
+    width: 2px;
+    background-color: #dee2e6;
+}
+
+/* Form styling */
+.form-control:focus, .form-select:focus {
+    border-color: var(--pdpl-secondary);
+    box-shadow: 0 0 0 0.2rem rgba(46, 134, 193, 0.25);
+}
+
+/* Onboarding wizard */
+.step-indicator .step {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #dee2e6;
+    font-weight: bold;
+}
+.step-indicator .step.active { background-color: var(--pdpl-primary); color: white; }
+.step-indicator .step.completed { background-color: var(--pdpl-success); color: white; }
+
+/* Evidence upload */
+.evidence-dropzone {
+    border: 2px dashed #dee2e6;
+    border-radius: 0.5rem;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+.evidence-dropzone:hover { border-color: var(--pdpl-secondary); }
+
+/* Dashboard stats */
+.stat-card {
+    border-left: 4px solid var(--pdpl-primary);
+}
+.stat-card.critical { border-left-color: var(--pdpl-danger); }
+.stat-card.warning { border-left-color: var(--pdpl-warning); }
+.stat-card.success { border-left-color: var(--pdpl-success); }
+
+/* Print styles */
+@media print {
+    .navbar, .btn, footer, nav { display: none !important; }
+    .card { box-shadow: none; border: 1px solid #dee2e6; }
+    body { background: white; }
+}
+
+/* Footer */
+footer { margin-top: auto; }

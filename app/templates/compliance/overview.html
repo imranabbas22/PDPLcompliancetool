@@ -1,0 +1,100 @@
+{% extends "layout/base.html" %}
+{% block title %}Compliance Overview{% endblock %}
+{% block content %}
+<h3><i class="bi bi-clipboard-check"></i> PDPL Compliance Overview</h3>
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6>Overall Score</h6>
+                <div class="display-4 {% if compliance_score >= 80 %}text-success{% elif compliance_score >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                    {{ compliance_score|floatformat:1 }}%
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6>Risk Level</h6>
+                <div class="display-4 {% if risk_level == 'critical' %}text-danger{% elif risk_level == 'high' %}text-warning{% elif risk_level == 'medium' %}text-info{% else %}text-success{% endif %}">
+                    {{ risk_level|upper }}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6>Gaps Found</h6>
+                <div class="display-4 text-warning">{{ gap_count }}</div>
+                <a href="{% url 'compliance:gap_analysis' %}" class="btn btn-sm btn-outline-primary mt-2">View Details</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Requirements Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">PDPL Requirements by Article</h5>
+        <a href="{% url 'compliance:export_report' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download"></i> Export</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Article</th>
+                        <th>Requirement</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Due Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for status in compliance_statuses %}
+                    <tr>
+                        <td>{{ status.requirement.article_number }}</td>
+                        <td>{{ status.requirement.title }}</td>
+                        <td>{{ status.requirement.get_category_display }}</td>
+                        <td>
+                            <span class="badge {% if status.status == 'compliant' %}bg-success{% elif status.status == 'partial' %}bg-info{% elif status.status == 'in_progress' %}bg-warning{% elif status.status == 'non_compliant' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                {{ status.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ status.due_date|default:"--" }}</td>
+                        <td>
+                            <a href="{% url 'compliance:requirement_detail' status.requirement.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-muted text-center">No compliance data. Complete onboarding first.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Deadlines -->
+{% if upcoming %}
+<div class="card mt-4">
+    <div class="card-header"><h5 class="mb-0"><i class="bi bi-calendar-event"></i> Upcoming Deadlines</h5></div>
+    <div class="list-group list-group-flush">
+        {% for item in upcoming %}
+        <div class="list-group-item d-flex justify-content-between">
+            <div>
+                <strong>{{ item.title }}</strong>
+                <br><small>{{ item.type }}</small>
+            </div>
+            <span class="badge {% if item.days_remaining <= 3 %}bg-danger{% elif item.days_remaining <= 7 %}bg-warning{% else %}bg-info{% endif %}">
+                {{ item.days_remaining }} days left
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

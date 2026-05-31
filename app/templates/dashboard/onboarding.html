@@ -1,0 +1,51 @@
+{% extends "layout/base.html" %}
+{% block title %}Onboarding{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h3 class="mb-4">Company Setup Wizard</h3>
+        <!-- Step Progress -->
+        <div class="progress mb-4" style="height: 30px;">
+            <div class="progress-bar" style="width: {{ step_width|default:25 }}%}">Step {{ step|default:1 }} of 4</div>
+        </div>
+        <div class="card shadow">
+            <div class="card-body p-4">
+                {% if step == 1 %}
+                <h5>Step 1: Company Information</h5>
+                <p class="text-muted">Tell us about your organization.</p>
+                {% elif step == 2 %}
+                <h5>Step 2: Data Processing Scope</h5>
+                <p class="text-muted">What personal data do you process?</p>
+                {% elif step == 3 %}
+                <h5>Step 3: Current Compliance Measures</h5>
+                <p class="text-muted">What PDPL measures already exist?</p>
+                {% elif step == 4 %}
+                <h5>Step 4: Review & Confirm</h5>
+                <p class="text-muted">Review your information and complete setup.</p>
+                {% endif %}
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<small class="form-text text-muted">{{ field.help_text }}</small>{% endif %}
+                        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-between">
+                        {% if step > 1 %}
+                        <a href="?step={{ step|add:-1 }}" class="btn btn-outline-secondary">Back</a>
+                        {% else %}
+                        <span></span>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary">
+                            {% if step == 4 %}Complete Setup{% else %}Next{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

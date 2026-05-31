@@ -1,0 +1,42 @@
+{% extends "layout/base.html" %}
+{% block title %}Requirement Detail{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h4>{{ requirement.article_number }} - {{ requirement.title }}</h4>
+        <span class="badge bg-secondary">{{ requirement.get_category_display }}</span>
+        <hr>
+        <h6>Description</h6>
+        <p>{{ requirement.description }}</p>
+        {% if requirement.guidance_notes %}
+        <h6>Implementation Guidance</h6>
+        <div class="alert alert-info">{{ requirement.guidance_notes }}</div>
+        {% endif %}
+        {% if requirement.checklist_items %}
+        <h6>Checklist</h6>
+        <ul class="list-group">
+            {% for item in requirement.checklist_items %}
+            <li class="list-group-item"><input type="checkbox" class="form-check-input me-2"> {{ item }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header"><h6>Your Compliance Status</h6></div>
+            <div class="card-body">
+                {% if status %}
+                <span class="badge {% if status.status == 'compliant' %}bg-success{% elif status.status == 'in_progress' %}bg-warning{% else %}bg-danger{% endif %} fs-6">
+                    {{ status.get_status_display }}
+                </span>
+                {% if status.evidence %}
+                <p class="mt-2"><strong>Evidence:</strong> {{ status.evidence }}</p>
+                {% endif %}
+                {% else %}
+                <span class="badge bg-secondary">Not Assessed</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

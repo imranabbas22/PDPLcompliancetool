@@ -1,0 +1,36 @@
+{% extends "layout/base.html" %}
+{% block title %}DSAR List{% endblock %}
+{% block content %}
+<h3><i class="bi bi-person-lines-fill"></i> All Data Subject Requests</h3>
+<div class="d-flex justify-content-between mb-3">
+    <div>
+        <a href="?status=received" class="btn btn-sm btn-outline-info">Received</a>
+        <a href="?status=in_review" class="btn btn-sm btn-outline-warning">In Review</a>
+        <a href="?status=fulfilled" class="btn btn-sm btn-outline-success">Fulfilled</a>
+        <a href="{% url 'dsar:list' %}" class="btn btn-sm btn-outline-secondary">All</a>
+    </div>
+    <a href="{% url 'dsar:create' %}" class="btn btn-primary"><i class="bi bi-plus"></i> New</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>ID</th><th>Type</th><th>Requester</th><th>Status</th><th>Deadline</th><th>Days Left</th></tr></thead>
+            <tbody>
+                {% for req in requests %}
+                <tr {% if req.is_overdue %}class="table-danger"{% endif %}>
+                    <td><a href="{% url 'dsar:detail' req.pk %}">{{ req.request_id }}</a></td>
+                    <td>{{ req.get_request_type_display }}</td>
+                    <td>{{ req.requester_name }}</td>
+                    <td><span class="badge {% if req.status == 'fulfilled' %}bg-success{% elif req.status == 'rejected' %}bg-danger{% else %}bg-info{% endif %}">{{ req.get_status_display }}</span></td>
+                    <td>{{ req.deadline_date }}</td>
+                    <td>{% with days=req.days_remaining %}{% if days < 0 %}<span class="text-danger">{{ days }} days</span>{% else %}{{ days }} days{% endif %}{% endwith %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted text-center">No requests found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "layout/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "layout/base.html" %}
+{% block title %}Policies{% endblock %}
+{% block content %}
+<h3><i class="bi bi-file-earmark-text"></i> Policy Management</h3>
+<div class="d-flex justify-content-between mb-3">
+    <div>
+        <a href="{% url 'policies:create' %}" class="btn btn-primary"><i class="bi bi-plus"></i> New Policy</a>
+        <a href="{% url 'policies:templates' %}" class="btn btn-outline-secondary">Templates</a>
+        <a href="{% url 'policies:processor_list' %}" class="btn btn-outline-secondary">Third-Party Processors</a>
+    </div>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Title</th><th>Type</th><th>Status</th><th>Effective</th><th>Review Date</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for policy in policies %}
+                <tr>
+                    <td><a href="{% url 'policies:detail' policy.pk %}">{{ policy.title }}</a></td>
+                    <td>{{ policy.get_policy_type_display }}</td>
+                    <td><span class="badge {% if policy.status == 'approved' %}bg-success{% elif policy.status == 'draft' %}bg-secondary{% elif policy.status == 'under_review' %}bg-warning{% else %}bg-danger{% endif %}">{{ policy.get_status_display }}</span></td>
+                    <td>{{ policy.effective_date|default:"--" }}</td>
+                    <td>{{ policy.review_date|default:"--" }}</td>
+                    <td><a href="{% url 'policies:edit' policy.pk %}" class="btn btn-sm btn-outline-primary">Edit</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted text-center">No policies yet. Use templates to get started.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

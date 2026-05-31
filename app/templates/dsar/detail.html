@@ -1,0 +1,61 @@
+{% extends "layout/base.html" %}
+{% block title %}DSAR Details{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>{{ dsar.request_id }} - {{ dsar.get_request_type_display }}</h4>
+    <div>
+        <a href="{% url 'dsar:process' dsar.pk %}" class="btn btn-primary">Update Status</a>
+        <a href="{% url 'dsar:communicate' dsar.pk %}" class="btn btn-outline-secondary">Add Communication</a>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header"><h6>Request Information</h6></div>
+            <div class="card-body">
+                <p><strong>Requester:</strong> {{ dsar.requester_name }} ({{ dsar.requester_email }})</p>
+                <p><strong>Type:</strong> {{ dsar.get_request_type_display }}</p>
+                <p><strong>Status:</strong> <span class="badge {% if dsar.status == 'fulfilled' %}bg-success{% elif dsar.is_overdue %}bg-danger{% else %}bg-info{% endif %}">{{ dsar.get_status_display }}</span></p>
+                <p><strong>Received:</strong> {{ dsar.date_received }}</p>
+                <p><strong>Deadline:</strong> {{ dsar.deadline_date }} {% if is_overdue %}<span class="badge bg-danger">OVERDUE</span>{% else %}({{ days_remaining }} days remaining){% endif %}</p>
+                <p><strong>Description:</strong> {{ dsar.description }}</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h6>Communication Log</h6></div>
+            <div class="card-body">
+                {% for comm in communications %}
+                <div class="border-start border-primary border-3 ps-3 mb-3">
+                    <small class="text-muted">{{ comm.sent_at }} - {{ comm.get_communication_type_display }} ({{ comm.get_direction_display }})</small>
+                    <p class="mb-0">{{ comm.message }}</p>
+                </div>
+                {% empty %}
+                <p class="text-muted">No communications yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header"><h6>Identity Verification</h6></div>
+            <div class="card-body">
+                <p>{% if dsar.identity_verified %}<span class="badge bg-success">Verified</span>{% else %}<span class="badge bg-warning">Pending</span>{% endif %}</p>
+                <p><strong>Method:</strong> {{ dsar.identity_method|default:"Not recorded" }}</p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h6>PDPL Timeline</h6></div>
+            <div class="card-body">
+                <ol class="list-unstyled">
+                    <li><i class="bi bi-check-circle text-success"></i> Request Received (Art. 16)</li>
+                    <li><i class="bi bi-{% if dsar.identity_verified %}check-circle text-success{% else %}circle text-muted{% endif %}"></i> Identity Verified</li>
+                    <li><i class="bi bi-{% if dsar.status == 'fulfilled' or dsar.status == 'rejected' %}check-circle text-success{% else %}circle text-muted{% endif %}"></i> Decision Made</li>
+                    <li><i class="bi bi-{% if dsar.status == 'fulfilled' %}check-circle text-success{% else %}circle text-muted{% endif %}"></i> Response Delivered</li>
+                </ol>
+                <hr>
+                <small class="text-muted">PDPL requires response within 30 calendar days (Art. 17). Extensions possible with justification.</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
