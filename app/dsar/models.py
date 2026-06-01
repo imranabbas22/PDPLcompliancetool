@@ -188,7 +188,7 @@ class DataSubjectRequest(TimestampMixin):
         """Return the number of days remaining until the deadline.
         Returns negative values if overdue, or None if no deadline is set."""
         if not self.deadline_date:
-            None
+            return None
         if self.status in ('fulfilled', 'rejected'):
             return None
         delta = self.deadline_date.date() - timezone.now().date()

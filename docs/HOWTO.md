@@ -52,11 +52,7 @@ A production-grade web application that guides any UAE organization through comp
 
 ## 2. Where Is the Project?
 
-The complete project lives at:
-
-```
-C:\Users\Duty Manager\pdpl-compliance-tool\
-```
+The complete project lives at your project directory (e.g., `pdpl-compliance-tool/`).
 
 ### Directory Layout
 
@@ -118,7 +114,7 @@ pdpl-compliance-tool/
 |   |
 |   |-- audit/                   # Audit trail, evidence, retention schedules
 |   |   |-- models.py            # AuditLog, EvidenceItem, AuditSchedule, DataRetentionSchedule
-|   |   |-- views.js             # Log browsing, evidence management
+|   |   |-- views.py             # Log browsing, evidence management
 |   |   |-- urls.py              # /audit/* URLs
 |   |
 |   |-- common/                  # Shared: API, notifications, health check
@@ -169,7 +165,7 @@ pdpl-compliance-tool/
 
 ```bash
 # 1. Navigate to the project
-cd "C:\Users\Duty Manager\pdpl-compliance-tool"
+cd pdpl-compliance-tool
 
 # 2. Copy the environment template
 cp .env.example .env
@@ -191,7 +187,7 @@ The setup script will:
 ### Manual Setup (if you prefer)
 
 ```bash
-cd "C:\Users\Duty Manager\pdpl-compliance-tool"
+cd pdpl-compliance-tool
 
 # Create virtual environment
 python -m venv venv

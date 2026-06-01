@@ -415,7 +415,7 @@ def assess_risk_level(company: Company) -> str:
     if not company.has_privacy_policy:
         score += 1
     if company.requires_dpo() and not company.has_dpo:
-        score += 2 if not company.has_dpo else 0
+        score += 2
     if not company.has_breach_plan:
         score += 1
 

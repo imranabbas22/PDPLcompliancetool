@@ -9,8 +9,8 @@ services:
     env_file: .env
     environment:
       - DJANGO_SETTINGS_MODULE=config.settings.production
-      - DATABASE_URL=postgresql://pdpl:${DB_PASSWORD}@db:5432/pdpl_db
-      - REDIS_URL=redis://redis:6379/0
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
     depends_on:
       db:
         condition: service_healthy
@@ -86,8 +86,8 @@ services:
     command: celery -A config worker -l info --concurrency=2
     env_file: .env
     environment:
-      - DATABASE_URL=postgresql://pdpl:${DB_PASSWORD}@db:5432/pdpl_db
-      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
     depends_on:
       - db
       - redis
@@ -101,8 +101,8 @@ services:
     command: celery -A config beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
     env_file: .env
     environment:
-      - DATABASE_URL=postgresql://pdpl:${DB_PASSWORD}@db:5432/pdpl_db
-      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=${REDIS_URL}
     depends_on:
       - db
       - redis
